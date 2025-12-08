@@ -39,26 +39,40 @@ function ResultPage() {
 
 	const {hostNickname, hostScore = 0, guestNickname, guestScore = 0} = match;
 
-	let resultText = "무승부!";
+	const isSingleMode = !guestNickname;
+
+	let resultText;
 	let winnerNickname = null;
-
-	if (hostScore > guestScore) {
-		resultText = `${hostNickname} 승리!`;
-		winnerNickname = hostNickname;
-	} else if (guestNickname && guestScore > hostScore) {
-		resultText = `${guestNickname} 승리!`;
-		winnerNickname = guestNickname;
-	}
-
 	let myResultText = "";
-	if (nickname && winnerNickname) {
-		if (nickname === winnerNickname) {
-			myResultText = "축하합니다! 당신이 이겼어요 🎉";
+
+	if (isSingleMode) {
+		resultText = "싱글 플레이 결과";
+
+		if (nickname && nickname === hostNickname) {
+			myResultText = `당신의 점수는 ${hostScore}점입니다 🎉`;
 		} else {
-			myResultText = "아쉽지만 이번에는 패배했습니다 😢";
+			myResultText = `${hostNickname}님의 점수는 ${hostScore}점입니다.`;
 		}
-	} else if (!winnerNickname) {
-		myResultText = "두 플레이어 모두 같은 점수로 무승부입니다.";
+	} else {
+		resultText = "무승부!";
+
+		if (hostScore > guestScore) {
+			resultText = `${hostNickname} 승리!`;
+			winnerNickname = hostNickname;
+		} else if (guestNickname && guestScore > hostScore) {
+			resultText = `${guestNickname} 승리!`;
+			winnerNickname = guestNickname;
+		}
+
+		if (nickname && winnerNickname) {
+			if (nickname === winnerNickname) {
+				myResultText = "축하합니다! 당신이 이겼어요 🎉";
+			} else {
+				myResultText = "아쉽지만 이번에는 패배했습니다 😢";
+			}
+		} else if (!winnerNickname) {
+			myResultText = "두 플레이어 모두 같은 점수로 무승부입니다.";
+		}
 	}
 
 	const selectedTopic = match.topic || "일반 상식 퀴즈";
@@ -95,35 +109,49 @@ function ResultPage() {
 				<Divider sx={{my: 3}} />
 
 				{/* 점수판 */}
-				<Stack direction='row' spacing={3} justifyContent='center' alignItems='center'>
-					<Box>
+				{isSingleMode ? (
+					<Stack direction='column' spacing={1} justifyContent='center' alignItems='center'>
 						<Typography variant='subtitle2' color='text.secondary'>
-							Host
+							플레이어
 						</Typography>
 						<Typography variant='h6' fontWeight='bold'>
 							{hostNickname}
 						</Typography>
-						<Typography variant='h5' sx={{mt: 0.5}}>
+						<Typography variant='h4' sx={{mt: 0.5}}>
 							{hostScore}점
 						</Typography>
-					</Box>
+					</Stack>
+				) : (
+					<Stack direction='row' spacing={3} justifyContent='center' alignItems='center'>
+						<Box>
+							<Typography variant='subtitle2' color='text.secondary'>
+								Host
+							</Typography>
+							<Typography variant='h6' fontWeight='bold'>
+								{hostNickname}
+							</Typography>
+							<Typography variant='h5' sx={{mt: 0.5}}>
+								{hostScore}점
+							</Typography>
+						</Box>
 
-					<Typography variant='h6' color='text.secondary'>
-						VS
-					</Typography>
+						<Typography variant='h6' color='text.secondary'>
+							VS
+						</Typography>
 
-					<Box>
-						<Typography variant='subtitle2' color='text.secondary'>
-							Guest
-						</Typography>
-						<Typography variant='h6' fontWeight='bold'>
-							{guestNickname ?? "Guest"}
-						</Typography>
-						<Typography variant='h5' sx={{mt: 0.5}}>
-							{guestScore}점
-						</Typography>
-					</Box>
-				</Stack>
+						<Box>
+							<Typography variant='subtitle2' color='text.secondary'>
+								Guest
+							</Typography>
+							<Typography variant='h6' fontWeight='bold'>
+								{guestNickname ?? "Guest"}
+							</Typography>
+							<Typography variant='h5' sx={{mt: 0.5}}>
+								{guestScore}점
+							</Typography>
+						</Box>
+					</Stack>
+				)}
 
 				<Divider sx={{my: 3}} />
 

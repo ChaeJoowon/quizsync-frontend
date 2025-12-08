@@ -159,6 +159,7 @@ function MatchPage() {
 	}
 
 	const isHost = match.hostNickname === nickname;
+	const isSingleMode = !match.guestNickname && match.started;
 
 	const showGeneratingOverlay = match.generating && !match.started && match.hostNickname && match.guestNickname;
 	const selectedTopic = match.topic || "일반 상식 퀴즈";
@@ -200,9 +201,15 @@ function MatchPage() {
 						Host: <strong>{match.hostNickname}</strong> ({match.hostScore ?? 0}
 						점)
 					</Typography>
-					<Typography variant='body1' gutterBottom>
-						Guest: <strong>{match.guestNickname ?? "(대기 중)"}</strong> ({match.guestScore ?? 0}점)
-					</Typography>
+					{isSingleMode ? (
+						<Typography variant='body2' color='text.secondary' gutterBottom>
+							싱글 플레이 모드
+						</Typography>
+					) : (
+						<Typography variant='body1' gutterBottom>
+							Guest: <strong>{match.guestNickname ?? "(대기 중)"}</strong> ({match.guestScore ?? 0}점)
+						</Typography>
+					)}
 
 					{answerFeedback && (
 						<Alert severity={answerFeedback.correct ? "success" : "error"} sx={{mt: 1}}>

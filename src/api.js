@@ -37,6 +37,13 @@ export async function startMatch(matchId, {topic, difficulty, count}) {
 	});
 }
 
+export async function startSingleMatch({nickname, topic, difficulty = "easy", count = 5}) {
+	return request(`/api/matches/single/start`, {
+		method: "POST",
+		body: JSON.stringify({nickname, topic, difficulty, count}),
+	});
+}
+
 export async function getMatch(matchId) {
 	return request(`/api/matches/${matchId}`, {
 		method: "GET",

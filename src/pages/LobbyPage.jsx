@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
-import {createMatch, joinMatch} from "../api.js";
+import {createMatch, joinMatch, startSingleMatch} from "../api.js";
 import {
 	Box,
 	Button,
@@ -13,6 +13,7 @@ import {
 	InputLabel,
 	Select,
 	MenuItem,
+	CircularProgress,
 } from "@mui/material";
 
 const TOPIC_CATEGORIES = [
@@ -33,6 +34,7 @@ function LobbyPage() {
 	const [nickname] = useState(() => localStorage.getItem("nickname") || "");
 	const [joinId, setJoinId] = useState("");
 	const [topic, setTopic] = useState(() => localStorage.getItem("selectedTopic") || TOPIC_CATEGORIES[0]);
+	const [singleLoading, setSingleLoading] = useState(false);
 
 	useEffect(() => {
 		if (!nickname) {
@@ -49,6 +51,34 @@ function LobbyPage() {
 		} catch (e) {
 			console.error(e);
 			alert("방 생성 실패: " + e.message);
+		}
+	};
+
+	const handleSinglePlay = async () => {
+		if (!nickname) {
+			alert("닉네임을 먼저 입력해주세요.");
+			return;
+		}
+		if (!topic) {
+			alert("토픽을 선택해주세요.");
+			return;
+		}
+		try {
+			setSingleLoading(true);
+			// 선택한 토픽을 저장해두고, MatchPage/ResultPage에서 fallback 용도로 사용
+			localStorage.setItem("selectedTopic", topic);
+			const match = await startSingleMatch({
+				nickname,
+				topic,
+				difficulty: "easy",
+				count: 5,
+			});
+			navigate(`/match/${match.id}`);
+		} catch (e) {
+			console.error(e);
+			alert("싱글 플레이 시작 실패: " + e.message);
+		} finally {
+			setSingleLoading(false);
 		}
 	};
 
@@ -69,6 +99,32 @@ function LobbyPage() {
 
 	return (
 		<Container maxWidth='sm' sx={{mt: 6}}>
+			{singleLoading && (
+				<Box
+					sx={{
+						position: "fixed",
+						inset: 0,
+						bgcolor: "rgba(255,255,255,0.8)",
+						zIndex: 2000,
+						display: "flex",
+						flexDirection: "column",
+						justifyContent: "center",
+						alignItems: "center",
+					}}>
+					<CircularProgress size={64} />
+					<Box
+						sx={{
+							mt: 2,
+							"@keyframes bounce": {
+								"0%, 100%": {transform: "translateY(0)"},
+								"50%": {transform: "translateY(-4px)"},
+							},
+							animation: "bounce 1.2s ease-in-out infinite",
+						}}>
+						<Typography variant='h6'>🤖AI 가 문제를 생성하고 있습니다...</Typography>
+					</Box>
+				</Box>
+			)}
 			<Paper elevation={3} sx={{p: 4, borderRadius: 3}}>
 				<Typography variant='h4' fontWeight='bold' gutterBottom>
 					QuizSync
@@ -101,6 +157,17 @@ function LobbyPage() {
 
 						<Button variant='contained' fullWidth onClick={handleCreate}>
 							방 생성
+						</Button>
+					</Box>
+
+					{/* 싱글 플레이 */}
+					<Box>
+						<Typography variant='h6' gutterBottom>
+							싱글 플레이
+						</Typography>
+
+						<Button variant='outlined' color='secondary' fullWidth onClick={handleSinglePlay}>
+							싱글 플레이 시작하기
 						</Button>
 					</Box>
 
